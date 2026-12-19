@@ -1,0 +1,331 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GitHub REST API (Sample Subset)",
+    "version": "1.1.4",
+    "description": "OpenAPI 3.1 subset of GitHub REST endpoints for strict tool conversion tests."
+  },
+  "servers": [
+    {
+      "url": "https://api.github.com"
+    }
+  ],
+  "paths": {
+    "/repos/{owner}/{repo}": {
+      "parameters": [
+        {
+          "name": "owner",
+          "in": "path",
+          "required": true,
+          "description": "The account owner of the repository.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9-]+$"
+          }
+        },
+        {
+          "name": "repo",
+          "in": "path",
+          "required": true,
+          "description": "The name of the repository without the .git extension.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": ["repos"],
+        "summary": "Get a repository",
+        "description": "The parent and source objects are present when the repository is a fork. This description intentionally repeats detailed API notes to verify automatic truncation when OpenAPI endpoint descriptions exceed xAI's 1024-character limit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Additional verbose documentation continues here with extra notes about permissions, fine-grained personal access tokens, GitHub Apps, repository visibility rules, security advisories, branch protections, rulesets, topics, custom properties, and rate limiting headers returned by api.github.com across authenticated and unauthenticated calls so the total length safely exceeds 1024 characters.",
+        "operationId": "repos/get",
+        "responses": {
+          "200": {
+            "description": "Repository details"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["repos"],
+        "summary": "Update a repository",
+        "description": "Updates a repository's settings.",
+        "operationId": "repos/update",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/RepoBase" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "private": {
+                        "type": ["boolean", "null"],
+                        "default": false
+                      },
+                      "visibility": {
+                        "type": "string",
+                        "enum": ["public", "private", "internal"]
+                      },
+                      "topics": {
+                        "type": "array",
+                        "items": true,
+                        "maxItems": 20
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated repository"
+          }
+        }
+      }
+    },
+    "/repos/{owner}/{repo}/issues": {
+      "parameters": [
+        {
+          "name": "owner",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "name": "repo",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "tags": ["issues"],
+        "summary": "List repository issues",
+        "operationId": "issues.list-for-repo",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Indicates the state of the issues to return.",
+            "schema": {
+              "type": "string",
+              "enum": ["open", "closed", "all"],
+              "default": "open"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of issues"
+          }
+        }
+      },
+      "post": {
+        "tags": ["issues"],
+        "summary": "Create an issue",
+        "description": "Any user with pull access to a repository can create an issue.",
+        "operationId": "issues/create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created issue"
+          }
+        }
+      }
+    },
+    "/repos/{owner}/{repo}/issues/{issue_number}/comments": {
+      "parameters": [
+        {
+          "name": "owner",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "name": "repo",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "name": "issue_number",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer", "minimum": 1 }
+        }
+      ],
+      "post": {
+        "tags": ["issues"],
+        "summary": "Create an issue comment thread",
+        "operationId": "issues/create-comment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentNode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Comment created"
+          }
+        }
+      }
+    },
+    "/orgs/{org}/repos": {
+      "get": {
+        "tags": ["repos", "orgs"],
+        "summary": "List organization repositories",
+        "operationId": "repos/list-for-org",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["all", "public", "private", "forks", "sources", "member"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of org repositories"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RepoBase": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "title": "Repository Base",
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": ["string", "null"],
+            "examples": ["My repository"]
+          }
+        }
+      },
+      "IssueCreateRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/TitleType",
+            "description": "The title of the issue."
+          },
+          "body": {
+            "type": ["string", "null"],
+            "description": "The contents of the issue."
+          },
+          "milestone": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": { "type": "string" },
+            "uniqueItems": true
+          },
+          "coordinates": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number" },
+              { "type": "number" }
+            ]
+          },
+          "api_version": {
+            "const": "2022-11-28"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "if": {
+          "properties": { "title": { "const": "bug" } }
+        },
+        "then": {
+          "required": ["body"]
+        }
+      },
+      "TitleType": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "CommentNode": {
+        "type": "object",
+        "required": ["body"],
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}
